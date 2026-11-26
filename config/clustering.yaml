@@ -1,0 +1,15 @@
+# Réglages du regroupement par thèmes (TD 5). Toute modification est tracée dans la table `runs`.
+fenetre_heures: 24          # articles propres publiés dans les dernières 24 h
+
+embeddings:
+  modele: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  batch_size: 32
+
+clustering:
+  min_cluster_size: 2       # un thème = au moins 2 articles
+  min_samples: 1
+  metric: "cosine"
+  cluster_selection_epsilon: 0.15
+
+mots_cles:
+  nombre_max: 5

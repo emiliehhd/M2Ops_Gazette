@@ -6,10 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "gazette"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["feedparser>=6.0", "requests>=2.31", "psycopg[binary]>=3.1"]
+dependencies = [
+    "feedparser>=6.0",
+    "requests>=2.31",
+    "psycopg[binary]>=3.1",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",  # HDBSCAN, c-TF-IDF, silhouette
+    "pyyaml>=6.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+# Le modèle d'embeddings (et PyTorch) : seulement dans les images Docker, pas pour les tests.
+themes = ["sentence-transformers>=3.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

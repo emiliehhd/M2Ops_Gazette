@@ -13,6 +13,7 @@ def test_migrer_deux_fois_n_applique_qu_une_fois(conn):
         "001_creer_table_sources.sql",
         "002_creer_tables_propres_et_rejets.sql",
         "003_creer_metriques_et_controles.sql",
+        "004_creer_tables_themes.sql",
     ]
     assert migrer(conn) == []
     colonnes = {

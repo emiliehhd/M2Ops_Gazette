@@ -161,13 +161,25 @@ docker compose run --rm app python -m gazette.conformite purger-auteurs
 > `docker compose run` : `docker compose build app`. (`bin/dev` le fait tout seul ;
 > Airflow lit `sources.csv` directement, sans reconstruction.)
 
+## Thèmes du jour (TD 5)
+
+Après chaque nettoyage, la tâche `regrouper` du DAG regroupe les articles des 24 dernières heures en
+thèmes (modèle multilingue + HDBSCAN + mots-clés c-TF-IDF) et trace chaque run dans la table `runs`.
+
+```bash
+docker compose run --rm app python -m gazette.themes dernier   # thèmes du dernier run
+docker compose run --rm app python -m gazette.themes runs      # historique des runs
+```
+
+Détails, choix et réglages : [docs/mlops.md](docs/mlops.md) et `config/clustering.yaml`.
+
 ## Tester
 
 ```bash
 bin/test
 ```
 
-Résultat attendu : **`201 passed`**. Les tests démarrent un PostgreSQL de test (schéma
+Résultat attendu : **`207 passed`**. Les tests démarrent un PostgreSQL de test (schéma
 séparé : vos données ne sont pas touchées) et un faux éditeur HTTP local (pas besoin
 d'Internet). Ils couvrent notamment :
 - **deux passages, zéro doublon** ;

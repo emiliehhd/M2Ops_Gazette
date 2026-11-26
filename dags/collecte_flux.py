@@ -1,4 +1,4 @@
-"""DAG Airflow : collecte, nettoyage du brut, puis contrôles de qualité, toutes les 30 min."""
+"""DAG Airflow : collecte, nettoyage du brut, contrôles de qualité et thèmes, toutes les 30 min."""
 
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -16,7 +16,7 @@ RACINE = Path("/opt/gazette")  # sources.csv, migrations/, data/ et rapports/ so
     catchup=False,  # au redémarrage, on ne rattrape pas les passes manquées
     max_active_runs=1,  # jamais deux passes en même temps sur les mêmes éditeurs
     default_args={"retries": 1, "retry_delay": timedelta(minutes=5)},
-    tags=["gazette", "td3", "td4"],
+    tags=["gazette", "td3", "td4", "td5"],
 )
 def collecte_flux():
     @task
@@ -64,7 +64,19 @@ def collecte_flux():
             migrer(conn, RACINE / "migrations")
             return controler_passe(conn)  # résumé visible dans l'onglet XCom
 
-    collecter() >> nettoyer() >> controler()
+    @task
+    def regrouper() -> dict:
+        """Thèmes des dernières 24 h : vecteurs, HDBSCAN, noms ; chaque run tracé dans `runs`."""
+        from gazette.db import connexion, migrer
+        from gazette.themes import charger_config, executer
+
+        with connexion() as conn:
+            migrer(conn, RACINE / "migrations")
+            return executer(conn, charger_config(RACINE / "config" / "clustering.yaml"))
+
+    # Les thèmes ne tournent que si le nettoyage a réussi ; les contrôles tournent quoi qu'il arrive.
+    propres = collecter() >> nettoyer()
+    propres >> [controler(), regrouper()]
 
 
 collecte_flux()
